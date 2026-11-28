@@ -1,0 +1,9 @@
+{
+  "id": "97d01071-4761-45b9-b186-48e412382908",
+  "name": "ESP32-S3-LR1121-ePaper-2.9 RGB Blink",
+  "description": "Blink the onboard addressable LED on GPIO21 at low brightness.",
+  "boards": [
+    "waveshare/esp32-s3-lr1121-epaper-2-9"
+  ],
+  "upstream": "https://github.com/waveshareteam/ESP32-S3-LR1121-ePaper-2.9/blob/9e8ce96f332d49f63adfca2fa2273aa7cda0c073/examples/arduino/01_ws2812_led/01_ws2812_led.ino"
+}

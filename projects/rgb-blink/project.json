@@ -1,0 +1,10 @@
+{
+  "id": "62cdd60f-8366-4520-bccd-2e1ae444a7a8",
+  "name": "ESP32-S3-4G RGB Blink",
+  "description": "Blink the onboard addressable LED on GPIO38 at low brightness.",
+  "boards": [
+    "waveshare/esp32-s3-a7670e-4g",
+    "waveshare/esp32-s3-sim7670g-4g"
+  ],
+  "upstream": "https://files.waveshare.com/wiki/ESP32-S3-A7670E-4G/ESP32-S3-A-SIM7670X_4G.zip"
+}
