@@ -5,6 +5,7 @@
 extern "C" void app_main(void)
 {
     ESP_ERROR_CHECK(eh_agent_start());
+    ESP_ERROR_CHECK(eh_manage_wifi());
     static lgfx::Bus_I2C bus;
     static lgfx::Panel_SSD1306 panel;
     static lgfx::LGFX_Device oled;
