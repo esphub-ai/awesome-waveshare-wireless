@@ -7,5 +7,16 @@
     "waveshare/esp32-s3-sim7670g-4g"
   ],
   "upstream": "https://files.waveshare.com/wiki/ESP32-S3-A-SIM7670X-4G-HAT/Demo/ESP32-S3-A-SIM7670X-4G-V2.zip",
-  "tags": ["example"]
+  "tags": [
+    "example"
+  ],
+  "images": [
+    {
+      "file": "images/cover.png",
+      "is_cover": true
+    },
+    {
+      "file": "images/http-post.png"
+    }
+  ]
 }
