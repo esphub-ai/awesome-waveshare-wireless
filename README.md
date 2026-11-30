@@ -15,8 +15,6 @@ EspHub projects and firmware examples for the **Waveshare ESP32-S3 4G and LoRa**
 
 | Slug | Name | Boards | EspHub Project ID |
 |---|---|---|---|
-| `hello-oled` | ESP32-S3-LR1121-OLED-1.54 Hello OLED | `waveshare/esp32-s3-lr1121-oled-1-54` | `54417da1-9ac9-40f1-a19f-be482894a267` |
-| `lr1121-epaper-2-9-rgb-blink` | ESP32-S3-LR1121-ePaper-2.9 RGB Blink | `waveshare/esp32-s3-lr1121-epaper-2-9` | `97d01071-4761-45b9-b186-48e412382908` |
 | `rgb-blink` | ESP32-S3-4G RGB Blink | `waveshare/esp32-s3-a7670e-4g`, `waveshare/esp32-s3-sim7670g-4g` | `62cdd60f-8366-4520-bccd-2e1ae444a7a8` |
 
 ## Local Validation & Build
