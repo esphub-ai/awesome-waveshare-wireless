@@ -1,0 +1,4 @@
+dependencies:
+  espressif/esp_board_manager: "0.7.4"
+  lvgl/lvgl: "9.4.0"
+  waveshare/waveshare_boards: "0.1.3"

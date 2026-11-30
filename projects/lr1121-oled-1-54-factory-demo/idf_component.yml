@@ -1,0 +1,3 @@
+dependencies:
+  espressif/esp_board_manager: "0.7.4"
+  waveshare/waveshare_boards: "0.1.3"
