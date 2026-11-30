@@ -1,9 +1,0 @@
-{
-  "id": "54417da1-9ac9-40f1-a19f-be482894a267",
-  "name": "ESP32-S3-LR1121-OLED-1.54 Hello OLED",
-  "description": "Show “EspHub” on the onboard monochrome OLED over I²C.",
-  "boards": [
-    "waveshare/esp32-s3-lr1121-oled-1-54"
-  ],
-  "upstream": "https://github.com/waveshareteam/esp32-s3-lr1121-oled-1-54/blob/4bc5007b471ab6ac0b25645e049ddb42b2d5e757/examples/arduino/08_oled_ssd1309/08_oled_ssd1309.ino"
-}
