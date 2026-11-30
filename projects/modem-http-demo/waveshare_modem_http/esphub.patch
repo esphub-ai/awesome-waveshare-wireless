@@ -1,0 +1,29 @@
+--- a/ESP-IDF/ESP32-S3-XXX7670X-4G-HTTP/main/ESP32-S3-XXX7670X-4G-HTTP.c
++++ b/ESP-IDF/ESP32-S3-XXX7670X-4G-HTTP/main/ESP32-S3-XXX7670X-4G-HTTP.c
+@@ -3,6 +3,7 @@
+ #include <stdbool.h>
+
+ #include "esp_err.h"
++#include "sdkconfig.h"
+ #include "freertos/FreeRTOS.h"
+ #include "freertos/task.h"
+ #include "driver/uart.h"
+@@ -13,7 +14,8 @@
+ #define UART_NUM UART_NUM_1
+ #define BUF_SIZE 2048
+
+-#define APN "ctnet"
++#define APN CONFIG_WAVESHARE_MODEM_APN
++_Static_assert(sizeof(APN) <= 101, "APN must be at most 100 characters");
+ #define URL "https://www.waveshare.cloud/api/sample-test/"
+
+ // POST payload in your example
+@@ -162,7 +164,7 @@
+     send_line("AT");
+     wait_any(2000, "OK", "ERROR", NULL, NULL);
+
+-    printf("\nAPN fixed to: %s\nURL: %s\n", APN, URL);
++    printf("\nAPN: %s\nURL: %s\n", APN, URL);
+
+     // Prepare network (tolerant)
+     net_prepare();

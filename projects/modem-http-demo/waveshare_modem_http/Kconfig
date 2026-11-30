@@ -1,0 +1,10 @@
+menu "Waveshare 4G HTTP demo"
+
+    config WAVESHARE_MODEM_APN
+        string "APN"
+        default "ctnet"
+        help
+            Set this to the access point name provided by your SIM carrier.
+            Use letters, digits, dots and hyphens only.
+
+endmenu

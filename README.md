@@ -16,6 +16,7 @@ EspHub projects and firmware examples for the **Waveshare ESP32-S3 4G and LoRa**
 | Slug | Name | Boards | EspHub Project ID |
 |---|---|---|---|
 | `rgb-blink` | ESP32-S3-4G RGB Blink | `waveshare/esp32-s3-a7670e-4g`, `waveshare/esp32-s3-sim7670g-4g` | `62cdd60f-8366-4520-bccd-2e1ae444a7a8` |
+| `modem-http-demo` | Waveshare ESP32-S3 4G HTTP Demo | `waveshare/esp32-s3-a7670e-4g`, `waveshare/esp32-s3-sim7670g-4g` | `4654a83d-11d7-43d8-a4d7-5717ee5387fc` |
 
 ## Local Validation & Build
 

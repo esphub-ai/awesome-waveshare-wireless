@@ -1,0 +1,11 @@
+{
+  "id": "4654a83d-11d7-43d8-a4d7-5717ee5387fc",
+  "name": "Waveshare ESP32-S3 4G HTTP Demo",
+  "description": "Waveshare ESP-IDF demo that sends HTTP GET and POST through the A7670E or SIM7670G modem and prints responses over the console. The SIM carrier APN is configurable at build time.",
+  "boards": [
+    "waveshare/esp32-s3-a7670e-4g",
+    "waveshare/esp32-s3-sim7670g-4g"
+  ],
+  "upstream": "https://files.waveshare.com/wiki/ESP32-S3-A-SIM7670X-4G-HAT/Demo/ESP32-S3-A-SIM7670X-4G-V2.zip",
+  "tags": ["example"]
+}
