@@ -1,0 +1,23 @@
+{
+  "id": "5aa7228f-fab9-4bf5-8e51-75c96d07bf4f",
+  "name": "LR1121 ePaper 2.9 Comprehensive Demo",
+  "description": "Waveshare hardware self-test with Wi-Fi AP/STA, BLE scanning, LoRa transmit and receive, and button-controlled deep sleep on the 2.9-inch e-paper display.",
+  "boards": ["waveshare/esp32-s3-lr1121-epaper-2-9"],
+  "tags": ["example"],
+  "upstream": "https://github.com/waveshareteam/ESP32-S3-LR1121-ePaper-2.9/tree/9e8ce96f332d49f63adfca2fa2273aa7cda0c073/examples/esp-idf/09_comprehensive_demo",
+  "images": [
+    {
+      "file": "images/cover.png",
+      "is_cover": true
+    },
+    {
+      "file": "images/startup.png"
+    },
+    {
+      "file": "images/summary.png"
+    },
+    {
+      "file": "images/sleep.png"
+    }
+  ]
+}

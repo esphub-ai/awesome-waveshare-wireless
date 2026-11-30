@@ -1,0 +1,20 @@
+{
+  "id": "ca9cf025-e646-4abe-b279-3cbe3264fd73",
+  "name": "LR1121 OLED 1.54 Factory Demo",
+  "description": "Waveshare factory firmware with a Codec2 push-to-talk walkie-talkie, LoRa and GFSK radio settings, and OLED hardware diagnostics.",
+  "boards": ["waveshare/esp32-s3-lr1121-oled-1-54"],
+  "tags": ["factory"],
+  "upstream": "https://github.com/waveshareteam/esp32-s3-lr1121-oled-1.54/tree/4bc5007b471ab6ac0b25645e049ddb42b2d5e757/firmware/12_factory_demo",
+  "images": [
+    {
+      "file": "images/cover.png",
+      "is_cover": true
+    },
+    {
+      "file": "images/modem.png"
+    },
+    {
+      "file": "images/transmit.png"
+    }
+  ]
+}

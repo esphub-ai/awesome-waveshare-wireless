@@ -1,0 +1,209 @@
+diff --git a/firmware/12_factory_demo/components/esp32_s3_lr1121_oled_1_54_support/CMakeLists.txt b/firmware/12_factory_demo/components/esp32_s3_lr1121_oled_1_54_support/CMakeLists.txt
+index 5ac81f9..e69c8b2 100644
+--- a/firmware/12_factory_demo/components/esp32_s3_lr1121_oled_1_54_support/CMakeLists.txt
++++ b/firmware/12_factory_demo/components/esp32_s3_lr1121_oled_1_54_support/CMakeLists.txt
+@@ -1,14 +1,8 @@
+ # Application-local product glue; hardware values come from the local board YAML.
+ set(board_requires waveshare__waveshare_boards esp_board_manager esp_driver_gpio esp_driver_i2c esp_driver_spi
+                    esp_driver_i2s esp_driver_sdmmc fatfs sdmmc esp_timer)
+-# Allow dependency resolution before bmgr's first generation. Once generated,
+-# require the board definitions explicitly so minimal builds include them too.
+-if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/../gen_bmgr_codes/CMakeLists.txt")
+-    list(APPEND board_requires gen_bmgr_codes)
+-endif()
+-
+ idf_component_register(
+     SRCS "setup_device.c" "board_sensors.c" "board_display.c" "board_audio.c" "board_audio_player.c"
+     INCLUDE_DIRS "include"
+-    REQUIRES ${board_requires}
++    REQUIRES ${board_requires} gen_bmgr_codes
+     WHOLE_ARCHIVE)
+diff --git a/firmware/12_factory_demo/main/CMakeLists.txt b/firmware/12_factory_demo/main/CMakeLists.txt
+index 50a4c95..a78012d 100644
+--- a/firmware/12_factory_demo/main/CMakeLists.txt
++++ b/firmware/12_factory_demo/main/CMakeLists.txt
+@@ -3,7 +3,7 @@ list(APPEND IMAGE_SRCS "${CMAKE_CURRENT_LIST_DIR}/ui/image/GFSK.c")
+ list(REMOVE_DUPLICATES IMAGE_SRCS)
+
+ idf_component_register(
+-    REQUIRES esp32_s3_lr1121_oled_1_54_support nvs_flash esp32_codec2 esp_hw_support esp_wifi esp_event esp_netif
++    REQUIRES esp32_s3_lr1121_oled_1_54_support nvs_flash esp32_codec2 esp_hw_support RadioLib eh_agent
+
+     SRCS
+         "app/app_state.cpp"
+@@ -22,3 +22,5 @@ target_compile_options(${COMPONENT_LIB} PUBLIC -Wno-missing-field-initializers)
+ target_compile_options(${COMPONENT_LIB} PRIVATE -Os)
+
+ # spiffs_create_partition_image(storage ../spiffs FLASH_IN_PROJECT)
++
++set_source_files_properties(main.cpp PROPERTIES COMPILE_DEFINITIONS "app_main=waveshare_demo_main")
+diff --git a/firmware/12_factory_demo/main/idf_component.yml b/firmware/12_factory_demo/main/idf_component.yml
+index c855a1f..f1824a0 100644
+--- a/firmware/12_factory_demo/main/idf_component.yml
++++ b/firmware/12_factory_demo/main/idf_component.yml
+@@ -1,6 +1,4 @@
+ dependencies:
+   idf: '>=5.5.5,<6.3'
+-  RadioLib:
+-    path: ../../../libraries/RadioLib
+   waveshare/waveshare_boards:
+     version: "*"
+diff --git a/firmware/12_factory_demo/main/main.cpp b/firmware/12_factory_demo/main/main.cpp
+index 190c628..7440182 100644
+--- a/firmware/12_factory_demo/main/main.cpp
++++ b/firmware/12_factory_demo/main/main.cpp
+@@ -8,13 +8,10 @@
+ #include "freertos/task.h"
+ #include "driver/gpio.h"
+ #include "esp_err.h"
+-#include "esp_event.h"
++#include "eh_agent_ext.h"
+ #include "esp_log.h"
+-#include "esp_netif.h"
+ #include "esp_sleep.h"
+-#include "esp_wifi.h"
+ #include "iot_button.h"
+-#include "nvs_flash.h"
+ #include <stdint.h>
+ #include <stddef.h>
+ #include <stdio.h>
+@@ -29,6 +26,8 @@
+ #include "radio_settings.h"
+ #include "ui.h"
+
++extern "C" esp_err_t waveshare_sleep_with_wifi_paused(void);
++
+ static const char *TAG = "app_main";
+ static const uint32_t LOW_POWER_IDLE_TIMEOUT_MS = 30000;
+ static const gpio_num_t WAKE_BUTTON_GPIOS[] = {
+@@ -288,7 +287,7 @@ static void enter_low_power_sleep(uint32_t *last_rtc_time,
+
+     vTaskDelay(pdMS_TO_TICKS(50));
+     enable_light_sleep_wakeup_sources();
+-    esp_err_t sleep_ret = esp_light_sleep_start();
++    esp_err_t sleep_ret = waveshare_sleep_with_wifi_paused();
+     bool lora_irq_pending = is_lora_irq_asserted();
+     disable_light_sleep_wakeup_sources();
+
+@@ -413,101 +412,14 @@ static bool run_sdcard_test()
+
+ static bool run_wifi_scan_test()
+ {
+-    bool ok = false;
+-    bool event_loop_created = false;
+-    bool wifi_initialized = false;
+-    bool wifi_started = false;
+-    esp_netif_t *sta_netif = NULL;
+-    esp_err_t ret = ESP_OK;
+-    wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
+-    wifi_scan_config_t scan_config = {};
+-    uint16_t ap_count = 0;
+-
+-    ret = esp_netif_init();
+-    if (ret != ESP_OK && ret != ESP_ERR_INVALID_STATE) {
+-        ESP_LOGE(TAG, "WiFi test failed: esp_netif_init (%s)", esp_err_to_name(ret));
+-        return false;
+-    }
+-
+-    ret = esp_event_loop_create_default();
+-    if (ret == ESP_OK) {
+-        event_loop_created = true;
+-    } else if (ret != ESP_ERR_INVALID_STATE) {
+-        ESP_LOGE(TAG, "WiFi test failed: event loop (%s)", esp_err_to_name(ret));
++    eh_ap_t visible_ap = {};
++    const int found = eh_wifi_scan(&visible_ap, 1, 12000);
++    if (found <= 0) {
++        ESP_LOGE(TAG, "WiFi test failed: %s", found < 0 ? "scan failed" : "no AP found");
+         return false;
+     }
+-
+-    sta_netif = esp_netif_create_default_wifi_sta();
+-    if (!sta_netif) {
+-        ESP_LOGE(TAG, "WiFi test failed: create STA netif");
+-        goto cleanup;
+-    }
+-
+-    ret = esp_wifi_init(&cfg);
+-    if (ret != ESP_OK) {
+-        ESP_LOGE(TAG, "WiFi test failed: init (%s)", esp_err_to_name(ret));
+-        goto cleanup;
+-    }
+-    wifi_initialized = true;
+-
+-    ret = esp_wifi_set_storage(WIFI_STORAGE_RAM);
+-    if (ret != ESP_OK) {
+-        ESP_LOGE(TAG, "WiFi test failed: set storage (%s)", esp_err_to_name(ret));
+-        goto cleanup;
+-    }
+-
+-    ret = esp_wifi_set_mode(WIFI_MODE_STA);
+-    if (ret != ESP_OK) {
+-        ESP_LOGE(TAG, "WiFi test failed: set STA mode (%s)", esp_err_to_name(ret));
+-        goto cleanup;
+-    }
+-
+-    ret = esp_wifi_start();
+-    if (ret != ESP_OK) {
+-        ESP_LOGE(TAG, "WiFi test failed: start (%s)", esp_err_to_name(ret));
+-        goto cleanup;
+-    }
+-    wifi_started = true;
+-
+-    scan_config.show_hidden = true;
+-    ret = esp_wifi_scan_start(&scan_config, true);
+-    if (ret != ESP_OK) {
+-        ESP_LOGE(TAG, "WiFi test failed: scan (%s)", esp_err_to_name(ret));
+-        goto cleanup;
+-    }
+-
+-    ret = esp_wifi_scan_get_ap_num(&ap_count);
+-    if (ret != ESP_OK) {
+-        ESP_LOGE(TAG, "WiFi test failed: get AP count (%s)", esp_err_to_name(ret));
+-        goto cleanup;
+-    }
+-
+-    ok = (ap_count > 0);
+-    ESP_LOGI(TAG, "WiFi scan AP count: %u", (unsigned)ap_count);
+-    esp_wifi_clear_ap_list();
+-    if (!ok) {
+-        ESP_LOGE(TAG, "WiFi test failed: no AP found");
+-    }
+-
+-cleanup:
+-    if (wifi_started) {
+-        esp_wifi_stop();
+-    }
+-    if (sta_netif) {
+-        esp_netif_destroy_default_wifi(sta_netif);
+-    }
+-    if (wifi_initialized) {
+-        esp_wifi_deinit();
+-    }
+-    if (event_loop_created) {
+-        esp_event_loop_delete_default();
+-    }
+-
+-    if (ok) {
+-        ESP_LOGI(TAG, "WiFi test OK");
+-    }
+-
+-    return ok;
++    ESP_LOGI(TAG, "WiFi test OK");
++    return true;
+ }
+
+ static void run_factory_tests()
+@@ -755,13 +667,6 @@ extern "C" void app_main(void)
+         halt_task();
+     }
+
+-    esp_err_t ret = nvs_flash_init();
+-    if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+-        ESP_ERROR_CHECK(nvs_flash_erase());
+-        ret = nvs_flash_init();
+-    }
+-    ESP_ERROR_CHECK(ret);
+-
+     radio_settings_load();
+     display_init();
+     hardware_init();
