@@ -1,0 +1,3 @@
+dependencies:
+  waveshare_modem_http:
+    path: "${EH_PROJECT_DIR}/waveshare_modem_http"
