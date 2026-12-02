@@ -54,7 +54,6 @@ test("repository passes full manifest and entrypoint validation", async () => {
     "lr1121-epaper-2-9-comprehensive-demo",
     "lr1121-oled-1-54-factory-demo",
     "modem-http-demo",
-    "rgb-blink",
   ];
   assert.equal(projects.length, expectedSlugs.length);
   const slugs = projects.map((p) => p.slug);
@@ -70,7 +69,7 @@ test("repository passes full manifest and entrypoint validation", async () => {
     }
     assert.equal(p.repo_path, `projects/${p.slug}`);
   }
-  assert.equal(totalTargets, 6);
+  assert.equal(totalTargets, 4);
 });
 
 test("detectImageContentType checks magic headers and extensions", () => {
@@ -84,10 +83,10 @@ test("detectImageContentType checks magic headers and extensions", () => {
 
 test("planBuilds handles initial push, code edits, metadata-only edits, shared inputs, board filter, and tags", async () => {
   const { projects } = await validateRepo();
-  const all = projects.map((p) => ({ slug: p.slug, boards: p.boards }));
+  const all = projects.map((p) => ({ slug: p.slug, boards: p.boards, sync_metadata: p.sync_metadata }));
   const allTargetCount = all.reduce((total, project) => total + project.boards.length, 0);
   const sha = "a".repeat(40);
-  const sample = all.find((p) => p.slug === "rgb-blink");
+  const sample = all.find((p) => p.slug === "lr1121-epaper-2-9-comprehensive-demo");
   assert.ok(sample);
 
   const initial = planBuilds({ allProjects: all, changedFiles: null, sha });
